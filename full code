@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Character Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .description {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        .textarea-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #6e8efb;
+            box-shadow: 0 0 0 3px rgba(110, 142, 251, 0.2);
+        }
+        
+        .counter-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .counter {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 8px;
+            min-width: 120px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .counter-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .counter-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #6e8efb;
+        }
+        
+        .counter.limit-exceeded .counter-value {
+            color: #ff4757;
+        }
+        
+        .limit-info {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .counter {
+                min-width: calc(50% - 10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Live Character Counter</h1>
+        <p class="description">Type in the text area below and watch the counters update in real-time.</p>
+        
+        <div class="textarea-container">
+            <textarea id="text-input" placeholder="Start typing here..."></textarea>
+        </div>
+        
+        <div class="counter-container">
+            <div class="counter" id="char-counter">
+                <span class="counter-title">Characters</span>
+                <span class="counter-value">0</span>
+            </div>
+            
+            <div class="counter" id="word-counter">
+                <span class="counter-title">Words</span>
+                <span class="counter-value">0</span>
+            </div>
+            
+            <div class="counter" id="char-no-spaces-counter">
+                <span class="counter-title">Chars (no spaces)</span>
+                <span class="counter-value">0</span>
+            </div>
+        </div>
+        
+        <p class="limit-info">Character limit: 1000 (shown in red when exceeded)</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('text-input');
+            const charCounter = document.querySelector('#char-counter .counter-value');
+            const wordCounter = document.querySelector('#word-counter .counter-value');
+            const charNoSpacesCounter = document.querySelector('#char-no-spaces-counter .counter-value');
+            const charCounterContainer = document.getElementById('char-counter');
+            
+            const MAX_CHARS = 1000;
+            
+            textInput.addEventListener('input', updateCounters);
+            
+            function updateCounters() {
+                const text = textInput.value;
+                
+                // Character count (including spaces)
+                const charCount = text.length;
+                charCounter.textContent = charCount;
+                
+                // Word count
+                const words = text.trim().split(/\s+/);
+                const wordCount = text.trim() === '' ? 0 : words.length;
+                wordCounter.textContent = wordCount;
+                
+                // Character count without spaces
+                const charNoSpacesCount = text.replace(/\s/g, '').length;
+                charNoSpacesCounter.textContent = charNoSpacesCount;
+                
+                // Check if character limit is exceeded
+                if (charCount > MAX_CHARS) {
+                    charCounterContainer.classList.add('limit-exceeded');
+                } else {
+                    charCounterContainer.classList.remove('limit-exceeded');
+                }
+            }
+            
+            // Initialize counters
+            updateCounters();
+        });
+    </script>
+</body>
+</html>
